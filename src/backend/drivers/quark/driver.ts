@@ -67,7 +67,11 @@ export class QuarkDriver implements StorageDriver {
     let downloadLink = ""
     let downloadHeaders: Record<string, string> | undefined
     try {
-      const linkRes = await this.client.getDownloadUrl(fileId, decodedName)
+      const linkRes = await this.client.getDownloadUrl(
+        fileId,
+        decodedName,
+        Boolean(file && file.category === 1 && file.size > 0),
+      )
       downloadLink = linkRes.url
       downloadHeaders = linkRes.headers
     } catch (e: any) {
