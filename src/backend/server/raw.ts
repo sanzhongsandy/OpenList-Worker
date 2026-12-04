@@ -272,12 +272,21 @@ async function proxyUpstream(
     )
   }
 
+  // Expose a sanitized driver warning while a fallback link is still usable.
+  // This is metadata-only and never includes Cookie headers.
+  if (fileItem.raw_url_error) {
+    const warning = encodeURIComponent(
+      String(fileItem.raw_url_error).replace(/[\r\n]/g, " ").slice(0, 300),
+    )
+    c.header("X-OpenList-Download-Warning", warning)
+  }
+
   // CORS headers
   c.header("Access-Control-Allow-Origin", "*")
   c.header("Access-Control-Allow-Methods", "GET, OPTIONS, HEAD")
   c.header(
     "Access-Control-Expose-Headers",
-    "Content-Range, Accept-Ranges, Content-Length, Content-Disposition",
+    "Content-Range, Accept-Ranges, Content-Length, Content-Disposition, X-OpenList-Download-Warning",
   )
 
   // Content-Type：上游给的是通用 octet-stream（139/OSS 等常见）时按扩展名
