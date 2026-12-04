@@ -38,14 +38,14 @@ const ROOT = path.resolve(__dirname, "..")
 const args = process.argv.slice(2)
 if (args.includes("--help") || args.includes("-h")) {
   console.log(`
-OpenList 一键部署脚本（KV 由 wrangler 自动预配，无需手动填写 id）
+OpenList 一键部署脚本（KV 绑定由 wrangler.jsonc 固定）
 
   node scripts/deploy.js               自动部署（构建 + wrangler deploy）
   node scripts/deploy.js --skip-build  跳过前端构建（默认自动构建）
   node scripts/deploy.js --help        显示帮助
 
-说明：wrangler.jsonc 已声明 KV 绑定（省略 id 字段），首次部署会自动创建
-命名为 openlist-tsworkers-kv 的命名空间并绑定，后续部署自动复用，无需手动绑定。
+说明：wrangler.jsonc 已声明 KV 绑定及 namespace id，后续部署会持续复用
+同一命名空间，避免重新部署后进入初始化页面。
 `)
   process.exit(0)
 }
@@ -69,7 +69,7 @@ function run(cmd, opts = {}) {
 
 function main() {
   console.log(
-    `[KV] wrangler.jsonc 已声明 KV 绑定（省略 id 字段），由 wrangler 自动创建/复用。`,
+    `[KV] wrangler.jsonc 已固定 KV namespace id，部署将复用现有存储。`,
   )
 
   // 获取前端产物（可选）：从官方前端 OpenList-Frontend 获取构建产物
@@ -80,7 +80,7 @@ function main() {
     console.log("\n[构建] 跳过前端构建（--skip-build）")
   }
 
-  // 部署：wrangler 自动预配 KV（首次创建 openlist-tsworkers-kv，二次 inherit 复用）
+  // 部署：wrangler 按配置绑定到固定的现有 KV namespace
   console.log("\n[部署] 正在部署到 Cloudflare Workers ...")
   run("npx wrangler deploy")
 
@@ -88,10 +88,10 @@ function main() {
   console.log("   验证：访问 https://<你的域名>/api/health 应返回 OpenList")
   console.log("")
   console.log(
-    "   KV 已由 wrangler 自动创建并绑定（openlist-tsworkers-kv）；",
+    "   KV 已按 wrangler.jsonc 中的 namespace id 绑定；",
   )
   console.log(
-    "   若想改用账户里已有的 KV，请在 wrangler.jsonc 的 kv_namespaces 中填入其 id。",
+    "   后续部署将继续使用同一命名空间。",
   )
 }
 
