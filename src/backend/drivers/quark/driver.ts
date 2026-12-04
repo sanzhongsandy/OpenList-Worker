@@ -79,6 +79,22 @@ export class QuarkDriver implements StorageDriver {
         `[Quark/UC] getDownloadUrl warning for ${rawName}:`,
         e.message,
       )
+      // A failed transcoding request must not turn a valid file into a 404.
+      // Retry with the ordinary Quark download API as a safe fallback.
+      try {
+        const fallback = await this.client.getDownloadUrl(
+          fileId,
+          decodedName,
+          false,
+        )
+        downloadLink = fallback.url
+        downloadHeaders = fallback.headers
+      } catch (fallbackError: any) {
+        console.warn(
+          `[Quark/UC] fallback download warning for ${rawName}:`,
+          fallbackError.message,
+        )
+      }
     }
 
     if (file) {
