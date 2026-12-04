@@ -75,6 +75,32 @@ export interface QuarkDownResp extends QuarkResp {
   data: QuarkDownloadItem[]
 }
 
+export interface QuarkTranscodingVideoInfo {
+  duration?: number
+  size?: number
+  format?: string
+  width?: number
+  height?: number
+  bitrate?: number
+  codec?: string
+  url: string
+  resolution?: string
+  hls_type?: string
+  finish?: boolean
+  success?: boolean
+}
+
+export interface QuarkTranscodingResp extends QuarkResp {
+  data: {
+    default_resolution?: string
+    origin_default_resolution?: string
+    video_list?: Array<{
+      resolution?: string
+      video_info?: QuarkTranscodingVideoInfo
+    }>
+  }
+}
+
 export interface QuarkMkdirData {
   fid: string
   file_name: string
