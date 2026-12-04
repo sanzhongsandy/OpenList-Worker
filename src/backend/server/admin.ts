@@ -1077,6 +1077,13 @@ const driverConfigs: Record<string, any> = {
         required: false,
       },
       {
+        name: "mobile_request_url",
+        type: "text",
+        default: "",
+        required: false,
+        help: "夸克安卓端抓取的 drive-m.quark.cn 完整请求 URL；仅用于官方夸克转码接口。包含敏感移动令牌，建议启用 DB_CIPHER=aes-256-gcm",
+      },
+      {
         name: "only_list_video_file",
         type: "bool",
         default: "false",
