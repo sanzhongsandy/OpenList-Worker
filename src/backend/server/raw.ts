@@ -546,6 +546,24 @@ rawRouter.get("/*", async (c) => {
             )
           }
 
+          if (
+            c.req.query("diagnose") === "transcode" &&
+            normDriver.toLowerCase() === "quark"
+          ) {
+            return c.json({
+              code: 200,
+              data: {
+                mode: fileItem?.raw_url_error ? "fallback" : "transcoding",
+                warning: fileItem?.raw_url_error || "",
+                has_url: Boolean(fileItem?.raw_url),
+                auth_bound: Boolean(
+                  fileItem?.raw_url_headers?.Cookie ||
+                    fileItem?.raw_url_headers?.Authorization,
+                ),
+              },
+            })
+          }
+
           if (fileItem && fileItem.raw_url) {
             // 下载模式决策：对齐 Go 的 ShouldProxy()/canProxy() + webdav_policy。
             //   - 驱动强制代理（MustProxy）> 存储 web_proxy > /p、/sd 路径 >
