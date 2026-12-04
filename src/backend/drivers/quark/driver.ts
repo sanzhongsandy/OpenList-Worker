@@ -66,6 +66,7 @@ export class QuarkDriver implements StorageDriver {
 
     let downloadLink = ""
     let downloadHeaders: Record<string, string> | undefined
+    let downloadWarning = ""
     try {
       const linkRes = await this.client.getDownloadUrl(
         fileId,
@@ -75,6 +76,7 @@ export class QuarkDriver implements StorageDriver {
       downloadLink = linkRes.url
       downloadHeaders = linkRes.headers
     } catch (e: any) {
+      downloadWarning = String(e?.message || e || "transcoding unavailable")
       console.warn(
         `[Quark/UC] getDownloadUrl warning for ${rawName}:`,
         e.message,
@@ -101,6 +103,7 @@ export class QuarkDriver implements StorageDriver {
       const item = quarkFileToFileItem(file)
       item.raw_url = downloadLink
       item.raw_url_headers = downloadHeaders
+      if (downloadWarning) item.raw_url_error = downloadWarning
       return item
     }
 
@@ -128,6 +131,7 @@ export class QuarkDriver implements StorageDriver {
       type: 0,
       raw_url: downloadLink,
       raw_url_headers: downloadHeaders,
+      raw_url_error: downloadWarning || undefined,
     }
   }
 
