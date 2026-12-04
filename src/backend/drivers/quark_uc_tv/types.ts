@@ -2,13 +2,15 @@
 // API reference: Go drivers/quark_uc_tv
 
 export interface DriverQuarkUcTvAddition {
-  refresh_token: string
+  refresh_token?: string
+  /** Temporary QR-login token. Managed automatically; users must not edit it. */
+  query_token?: string
   device_id?: string
   order_by?: string // "file_name" | "updated_at"
   order_direction?: string // "asc" | "desc"
   link_method?: "download" | "streaming"
   /** "quark" 或 "uc"，决定内置 clientID/signKey */
-  variant?: "quark" | "uc"
+  variant?: "Quark" | "UC" | "quark" | "uc"
 }
 
 export interface QuarkTvFile {
