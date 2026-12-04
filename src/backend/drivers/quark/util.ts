@@ -6,6 +6,7 @@ import {
   QuarkFile,
   QuarkSortResp,
   QuarkDownResp,
+  QuarkTranscodingResp,
   QuarkMkdirResp,
   QuarkRenameResp,
   QuarkUploadPreHashResp,
@@ -228,7 +229,41 @@ export class QuarkClient {
   async getDownloadUrl(
     fileId: string,
     fileName: string,
+    allowTranscoding = false,
   ): Promise<{ url: string; headers: Record<string, string> }> {
+    if (
+      allowTranscoding &&
+      this.addition.use_transcoding_address &&
+      this.getVariant() === "Quark"
+    ) {
+      const resp = await this.request<QuarkTranscodingResp>(
+        "/file/v2/play/project",
+        "POST",
+        undefined,
+        {
+          fid: fileId,
+          resolutions: "low,normal,high,super,2k,4k",
+          supports: "fmp4_av,m3u8,dolby_vision",
+        },
+      )
+      const videos = resp.data?.video_list || []
+      const preferred =
+        videos.find(
+          (item) =>
+            item.resolution === resp.data?.default_resolution &&
+            item.video_info?.url,
+        ) || videos.find((item) => item.video_info?.url)
+      const url = preferred?.video_info?.url || ""
+      if (!url) {
+        throw new Error(`[Quark] No transcoding URL for file: ${fileName}`)
+      }
+
+      // Quark's transcoding URL is already a signed, browser-consumable URL.
+      // Returning no private headers lets /d respond with a 302 instead of
+      // relaying the complete video through a Worker/ESA edge function.
+      return { url, headers: {} }
+    }
+
     const resp = await this.request<QuarkDownResp>(
       "/file/download",
       "POST",
