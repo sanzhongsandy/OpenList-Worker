@@ -50,7 +50,7 @@
     //   do         - Cloudflare Durable Objects（需下方 durable_objects）
     //   mysql      - 外部 MySQL（需 MYSQL_URLS 或 MYSQL_HOST 等，仅 Node 运行时）
     // 说明：mysql 仅在配置了连接信息时才参与 auto 探测，避免无谓的 TCP 建连。
-    "DB_DRIVER": "auto",
+    "DB_DRIVER": "kv",
 
     // 敏感字段落盘算法（默认 none：不加密；与 DB_DRIVER/DB_FORMAT 正交）：
     //   none（默认）              - 不加密，敏感字段明文落盘
@@ -118,7 +118,12 @@
   // ===========================================================================
   //
   // ▶ 方案 A：KV（默认启用，免费额度大、最通用）
-  //  "kv_namespaces": [{ "binding": "KV" }],
+  "kv_namespaces": [
+    {
+      "binding": "KV",
+      "id": "c70ddb5a1d38408394c82c65a1bfe497"
+    }
+  ],
   //
   // ▶ 方案 B：D1（关系型，可与 Go 后端共享库）
   // "d1_databases": [
