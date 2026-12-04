@@ -509,6 +509,24 @@ test("串联：web_proxy=true 的 OneDrive 大文件在 EdgeOne 上降级为 302
   assert.equal(action, "redirect")
 })
 
+test("Quark Cookie 直链必须由服务端代理，不能 302 丢失鉴权头", () => {
+  assert.equal(
+    isAuthBoundDownload("quark", {
+      Cookie: "sid=secret",
+      Referer: "https://pan.quark.cn/",
+      "User-Agent": "OpenList",
+    }),
+    true,
+  )
+  assert.equal(
+    isAuthBoundDownload("quark", {
+      Referer: "https://pan.quark.cn/",
+      "User-Agent": "OpenList",
+    }),
+    false,
+  )
+})
+
 test("串联：WebDAV（带 Authorization）大文件在 EdgeOne 上拒绝代理而非平台报错", () => {
   const decision = resolveProxyDecision({ driver: "WebDav" }, "webdav", false)
   assert.equal(decision.needsProxy, true)

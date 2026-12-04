@@ -584,7 +584,18 @@ rawRouter.get("/*", async (c) => {
               )
             }
 
-            if (decision.needsProxy) {
+            // Some drivers (notably cookie-authenticated Quark/UC) return a
+            // direct URL that is only valid when the server also sends private
+            // Cookie/Authorization headers. A browser cannot attach those
+            // stored credentials after a 302, so treating the URL as public
+            // makes video playback fail while self-hosted AList still works.
+            // Keep the request on the server-side streaming path in that case.
+            const authBound = isAuthBoundDownload(
+              normDriver,
+              fileItem.raw_url_headers,
+              resolved.storage,
+            )
+            if (decision.needsProxy || authBound) {
               return proxyUpstream(
                 c,
                 fileItem,
