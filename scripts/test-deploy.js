@@ -5,8 +5,8 @@
 // 与 Issue #34）：wrangler 的自动预配无法按 title 复用已有命名空间，脚本手动
 // 创建只会产生孤儿资源并导致重复创建冲突。
 //
-// 现在 KV 由 wrangler.jsonc 中的 kv_namespaces 声明（省略 id 字段）自动创建
-// 与绑定，deploy.js 不再包含任何 KV 解析逻辑，因此这里只保留对关键约束的静态
+// 现在 KV 由 wrangler.jsonc 中的 kv_namespaces 声明，并通过固定 id 复用已有
+// 命名空间。deploy.js 不再包含任何 KV 解析逻辑，因此这里只保留对关键约束的静态
 // 校验，防止有人又把脚本级 KV 创建逻辑加回来。
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
@@ -55,11 +55,12 @@ assert.ok(kvEntry, '"kv_namespaces" 应包含至少一个绑定对象')
 assert.match(kvEntry[1], /"binding"\s*:\s*"KV"/, 'KV 绑定的 binding 应为 "KV"')
 console.log("✅ wrangler.jsonc 声明了 KV 绑定")
 
-// ── 4. 该绑定必须省略 id（不能写 "id": ""，否则 wrangler 校验失败）──
-assert.ok(
-  !/"id"\s*:/.test(kvEntry[1]),
-  'kv_namespaces 的 KV 绑定应完全省略 id 字段（"id": "" 会被 wrangler 拒绝）',
+// ── 4. 固定已有 namespace id，防止重新部署后绑定丢失或切换存储 ───────
+assert.match(
+  kvEntry[1],
+  /"id"\s*:\s*"[0-9a-f]{32}"/,
+  "kv_namespaces 的 KV 绑定应包含有效的 namespace id",
 )
-console.log("✅ KV 绑定省略了 id 字段")
+console.log("✅ KV 绑定固定到已有 namespace id")
 
 console.log("\n✅ 全部通过")
