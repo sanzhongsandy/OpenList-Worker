@@ -13,8 +13,11 @@ export class DriverQuarkUcTv implements StorageDriver {
   private client: ClientQuarkUcTv
   private pathCache = new Map<string, string>()
 
-  constructor(addition: DriverQuarkUcTvAddition) {
-    this.client = new ClientQuarkUcTv(addition)
+  constructor(
+    addition: DriverQuarkUcTvAddition,
+    onAuthUpdate?: (addition: DriverQuarkUcTvAddition) => void,
+  ) {
+    this.client = new ClientQuarkUcTv(addition, onAuthUpdate)
   }
 
   async init(): Promise<void> {
