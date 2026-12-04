@@ -229,6 +229,82 @@ export class QuarkClient {
 
   // ---- Download link ----
 
+  private getMobileTranscodingUrl(): URL | null {
+    const raw = String(this.addition.mobile_request_url || "").trim()
+    if (!raw) return null
+
+    let captured: URL
+    try {
+      captured = new URL(raw)
+    } catch {
+      throw new Error("[Quark] Invalid mobile request URL")
+    }
+    if (
+      captured.protocol !== "https:" ||
+      captured.hostname.toLowerCase() !== "drive-m.quark.cn"
+    ) {
+      throw new Error(
+        "[Quark] Mobile request URL must use https://drive-m.quark.cn",
+      )
+    }
+
+    for (const key of ["kps", "sign", "vcode", "ut"]) {
+      if (!captured.searchParams.get(key)) {
+        throw new Error(`[Quark] Mobile request URL is missing ${key}`)
+      }
+    }
+
+    const target = new URL(
+      "https://drive-m.quark.cn/1/clouddrive/file/v2/play/project",
+    )
+    // Preserve the captured mobile query exactly (device/session fields can be
+    // coupled to sign). The destination host and API path remain hard-coded,
+    // so credentials can only be sent to Quark's official mobile endpoint.
+    for (const [key, value] of captured.searchParams) {
+      target.searchParams.append(key, value)
+    }
+    target.searchParams.set("pr", captured.searchParams.get("pr") || "ucpro")
+    target.searchParams.set("fr", "android")
+    return target
+  }
+
+  private async getMobileTranscodingLink(
+    url: URL,
+    fileId: string,
+  ): Promise<QuarkTranscodingResp> {
+    const res = await fetch(url.toString(), {
+      method: "POST",
+      headers: {
+        Cookie: this.cookie,
+        Accept: "application/json, text/plain, */*",
+        Referer: this.conf.referer,
+        "Content-Type": "application/json",
+        "User-Agent": this.conf.ua,
+      },
+      body: JSON.stringify({
+        fid: fileId,
+        resolutions: "low,normal,high,super,2k,4k",
+        supports: "fmp4_av,m3u8,dolby_vision",
+      }),
+    })
+
+    const data: QuarkTranscodingResp = await res.json().catch(() => ({
+      status: res.status,
+      code: res.status,
+      message: `HTTP ${res.status}`,
+    }))
+    if (
+      !res.ok ||
+      (data.status !== undefined && data.status >= 400) ||
+      (data.code !== undefined && data.code !== 0)
+    ) {
+      throw new Error(
+        `[Quark] Mobile API error [${data.code ?? data.status ?? res.status}]: ${data.message || "Unknown error"}`,
+      )
+    }
+    return data
+  }
+
   async getDownloadUrl(
     fileId: string,
     fileName: string,
@@ -239,16 +315,19 @@ export class QuarkClient {
       this.addition.use_transcoding_address &&
       this.getVariant() === "Quark"
     ) {
-      const resp = await this.request<QuarkTranscodingResp>(
-        "/file/v2/play/project",
-        "POST",
-        undefined,
-        {
-          fid: fileId,
-          resolutions: "low,normal,high,super,2k,4k",
-          supports: "fmp4_av,m3u8,dolby_vision",
-        },
-      )
+      const mobileUrl = this.getMobileTranscodingUrl()
+      const resp = mobileUrl
+        ? await this.getMobileTranscodingLink(mobileUrl, fileId)
+        : await this.request<QuarkTranscodingResp>(
+            "/file/v2/play/project",
+            "POST",
+            undefined,
+            {
+              fid: fileId,
+              resolutions: "low,normal,high,super,2k,4k",
+              supports: "fmp4_av,m3u8,dolby_vision",
+            },
+          )
       const videos = resp.data?.video_list || []
       const preferred =
         videos.find(
