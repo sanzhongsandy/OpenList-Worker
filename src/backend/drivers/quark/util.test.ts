@@ -36,7 +36,7 @@ test("Quark transcoding address returns a public signed URL without Cookie heade
     })
     const result = await client.getDownloadUrl("fid-1", "movie.mp4", true)
 
-    assert.match(requestedUrl, /\/file\/v2\/play\/project/)
+    assert.match(requestedUrl, /^https:\/\/drive\.quark\.cn\/1\/clouddrive/)\n    assert.match(requestedUrl, /\/file\/v2\/play\/project/)
     assert.deepEqual(JSON.parse(requestedBody), {
       fid: "fid-1",
       resolutions: "low,normal,high,super,2k,4k",
