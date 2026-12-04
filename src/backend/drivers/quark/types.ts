@@ -16,6 +16,11 @@ export interface QuarkAddition {
   order_direction?: "asc" | "desc"
   /** 转码地址（仅 Quark，需配合代理使用） */
   use_transcoding_address?: boolean
+  /**
+   * Captured Android request URL containing Quark mobile credentials.
+   * It is only replayed to the official drive-m.quark.cn host.
+   */
+  mobile_request_url?: string
   /** 仅列出视频文件和文件夹 */
   only_list_video_file?: boolean
 }
