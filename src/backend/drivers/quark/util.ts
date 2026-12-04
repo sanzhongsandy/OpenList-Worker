@@ -21,7 +21,10 @@ import {
 const QUARK_CONF: QuarkConf = {
   ua: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) quark-cloud-drive/2.5.20 Chrome/100.0.4896.160 Electron/18.3.5.4-b478491100 Safari/537.36 Channel/pckk_other_ch",
   referer: "https://pan.quark.cn",
-  // Match the official OpenList Quark driver. The mobile host works for\n  // ordinary file APIs but may not return a playable /file/v2/play/project\n  // response for transcoding.\n  api: "https://drive.quark.cn/1/clouddrive",
+  // Match the official OpenList Quark driver. The mobile host works for
+  // ordinary file APIs but may not return a playable /file/v2/play/project
+  // response for transcoding.
+  api: "https://drive.quark.cn/1/clouddrive",
   pr: "ucpro",
 }
 
